@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Be My Valentine ❤️</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    font-family: Arial, sans-serif;
+    overflow:hidden;
+    text-align:center;
+    color:#d63384;
+
+    /* White + Pink Background */
+    background: linear-gradient(135deg,#ffffff,#ffd6e7);
+}
+
+/* Floating emojis */
+.emoji{
+    position:absolute;
+    font-size:24px;
+    animation: float 6s linear infinite;
+}
+
+@keyframes float{
+    from{transform:translateY(100vh);opacity:1;}
+    to{transform:translateY(-10vh);opacity:0;}
+}
+
+/* Card */
+.container{
+    background:white;
+    padding:40px;
+    border-radius:25px;
+    box-shadow:0 10px 40px rgba(0,0,0,0.15);
+    width:90%;
+    max-width:420px;
+    margin:auto;
+    margin-top:10vh;
+}
+
+h1{font-size:28px;}
+p{margin-bottom:25px;}
+
+/* Buttons */
+.buttons{
+    position:relative;
+    height:120px;
+}
+
+button{
+    padding:12px 25px;
+    font-size:16px;
+    border:none;
+    border-radius:25px;
+    cursor:pointer;
+    position:absolute;
+}
+
+#yesBtn{
+    background:#ff4d88;
+    color:white;
+    left:20%;
+}
+
+#noBtn{
+    background:#999;
+    color:white;
+    right:20%;
+}
+
+.hidden{display:none;}
+
+/* Letter page */
+.letter{
+    padding:40px;
+}
+canvas{
+    position:fixed;
+    top:0;
+    left:0;
+    pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 💌 Proposal Box -->
+<div class="container" id="mainBox">
+
+<h1>💖 Meenakshi 💖</h1>
+<p>Will you be my Valentine? 🥰</p>
+
+<div id="countdown"></div>
+
+<div class="buttons">
+    <button id="yesBtn">YES 💍</button>
+    <button id="noBtn">NO 😜</button>
+</div>
+
+</div>
+
+<!-- 🎉 Thank You -->
+<div id="thankYouBox" class="hidden">
+    <h1>Yayyy! Thank you my love ❤️</h1>
+    <p>You just made my day 🥰💞</p>
+
+    <button onclick="openLetter()">Read My Love Letter 💌</button>
+</div>
+
+<!-- 💌 Letter -->
+<div id="letterPage" class="letter hidden">
+<h1>My Dearest Meenakshi ❤️</h1>
+
+<p>
+From the moment you came into my life,  
+everything became more beautiful 🌸  
+<br><br>
+Your smile is my happiness 😊  
+Your love is my strength 💪❤️  
+<br><br>
+Thank you for being my forever Valentine 💖  
+<br><br>
+— Yours always 💍❤️
+</p>
+</div>
+
+<!-- Fireworks -->
+<canvas id="fireworks"></canvas>
+
+<script>
+/* NO button runs away */
+const noBtn=document.getElementById("noBtn");
+
+function moveNo(){
+ const x=Math.random()*250-125;
+ const y=Math.random()*150-75;
+ noBtn.style.transform=`translate(${x}px,${y}px)`;
+}
+noBtn.addEventListener("mouseover",moveNo);
+noBtn.addEventListener("click",moveNo);
+
+/* YES click */
+document.getElementById("yesBtn").onclick=()=>{
+ document.getElementById("mainBox").style.display="none";
+ document.getElementById("thankYouBox").classList.remove("hidden");
+ startFireworks();
+};
+
+/* Open letter */
+function openLetter(){
+ document.getElementById("thankYouBox").style.display="none";
+ document.getElementById("letterPage").classList.remove("hidden");
+}
+
+/* Countdown */
+const targetDate=new Date("Feb 14, 2026 00:00:00").getTime();
+
+setInterval(()=>{
+ const now=new Date().getTime();
+ const diff=targetDate-now;
+
+ const d=Math.floor(diff/(1000*60*60*24));
+ const h=Math.floor((diff%(1000*60*60*24))/(1000*60*60));
+ const m=Math.floor((diff%(1000*60*60))/(1000*60));
+
+ document.getElementById("countdown").innerHTML=
+ `⏳ ${d}d ${h}h ${m}m left for Valentine 💘`;
+},1000);
+
+/* Floating emojis */
+function createEmoji(){
+ const e=document.createElement("div");
+ e.classList.add("emoji");
+ e.innerHTML=["❤️","💖","💘","🌸","🥰"][Math.floor(Math.random()*5)];
+ e.style.left=Math.random()*100+"vw";
+ e.style.animationDuration=(Math.random()*3+3)+"s";
+ document.body.appendChild(e);
+ setTimeout(()=>e.remove(),6000);
+}
+setInterval(createEmoji,500);
+
+/* Fireworks */
+function startFireworks(){
+ const canvas=document.getElementById("fireworks");
+ const ctx=canvas.getContext("2d");
+ canvas.width=window.innerWidth;
+ canvas.height=window.innerHeight;
+
+ let particles=[];
+
+ function burst(){
+  for(let i=0;i<80;i++){
+   particles.push({
+    x:canvas.width/2,
+    y:canvas.height/2,
+    dx:(Math.random()-0.5)*8,
+    dy:(Math.random()-0.5)*8,
+    life:100
+   });
+  }
+ }
+
+ function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+   ctx.beginPath();
+   ctx.arc(p.x,p.y,2,0,Math.PI*2);
+   ctx.fillStyle="#ff4d88";
+   ctx.fill();
+   p.x+=p.dx;
+   p.y+=p.dy;
+   p.life--;
+  });
+  particles=particles.filter(p=>p.life>0);
+  requestAnimationFrame(animate);
+ }
+
+ burst();
+ animate();
+}
+</script>
+
+</body>
+</html>
